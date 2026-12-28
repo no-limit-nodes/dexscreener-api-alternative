@@ -1,0 +1,322 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Solana token price and liquidity API",
+    "version": "1.0.0",
+    "description": "Self-hosted. Prices are read from DEX pool accounts on Solana.",
+    "license": {
+      "name": "MIT",
+      "identifier": "MIT"
+    }
+  },
+  "servers": [
+    {
+      "url": "http://127.0.0.1:8080"
+    }
+  ],
+  "paths": {
+    "/tokens/{mint}": {
+      "get": {
+        "summary": "Price, liquidity and pools of a token",
+        "parameters": [
+          {
+            "name": "mint",
+            "in": "path",
+            "required": true,
+            "description": "Token mint address",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "min_liquidity_usd",
+            "in": "query",
+            "description": "Hide smaller pools from the list",
+            "schema": {
+              "type": "number",
+              "minimum": 0,
+              "default": 1000
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "description": "Most pools to list",
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "default": 20
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Token"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Not a valid address or parameter",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "502": {
+            "description": "The Solana RPC did not answer",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/pools/{address}": {
+      "get": {
+        "summary": "Price and balances of one pool",
+        "parameters": [
+          {
+            "name": "address",
+            "in": "path",
+            "required": true,
+            "description": "Pool address",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Pool"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Not a valid address or parameter",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "502": {
+            "description": "The Solana RPC did not answer",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/health": {
+      "get": {
+        "summary": "Is the server up",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "Error": {
+        "type": "object",
+        "properties": {
+          "error": {
+            "type": "string"
+          }
+        }
+      },
+      "Token": {
+        "type": "object",
+        "properties": {
+          "mint": {
+            "type": "string"
+          },
+          "name": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "symbol": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "decimals": {
+            "type": "integer"
+          },
+          "supply": {
+            "type": "number"
+          },
+          "price_usd": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "price_sol": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "price_pool": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Pool the headline price came from"
+          },
+          "liquidity_usd": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "fdv_usd": {
+            "type": [
+              "number",
+              "null"
+            ],
+            "description": "Price times total supply"
+          },
+          "sol_usd": {
+            "type": "number"
+          },
+          "pool_count": {
+            "type": "integer",
+            "description": "All pools found, before filtering"
+          },
+          "pools": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Pool"
+            }
+          },
+          "incomplete": {
+            "type": "array",
+            "description": "DEX searches the RPC refused",
+            "items": {
+              "type": "object",
+              "properties": {
+                "dex": {
+                  "type": "string"
+                },
+                "error": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      },
+      "Pool": {
+        "type": "object",
+        "properties": {
+          "address": {
+            "type": "string"
+          },
+          "dex": {
+            "type": "string",
+            "enum": [
+              "raydium-amm-v4",
+              "raydium-cpmm",
+              "raydium-clmm",
+              "orca-whirlpool",
+              "meteora-dlmm",
+              "pumpswap",
+              "pumpfun-curve"
+            ]
+          },
+          "base_mint": {
+            "type": "string"
+          },
+          "quote_mint": {
+            "type": "string"
+          },
+          "quote_symbol": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "price_quote": {
+            "type": "number"
+          },
+          "price_usd": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "base_amount": {
+            "type": "number"
+          },
+          "quote_amount": {
+            "type": "number"
+          },
+          "quote_side_usd": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "liquidity_usd": {
+            "type": [
+              "number",
+              "null"
+            ]
+          }
+        }
+      }
+    }
+  }
+}
