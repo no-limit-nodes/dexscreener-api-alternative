@@ -188,6 +188,18 @@ Issues and pull requests are welcome. Run the tests first, and update `openapi.j
 
 [MIT](./LICENSE)
 
+## Related repositories
+
+More open-source tools from NoLimitNodes:
+
+- [pumpfun-api](https://github.com/no-limit-nodes/pumpfun-api): Self-hosted pump.fun API for price, bonding curve, trades and launches
+- [pumpfun-historical-data](https://github.com/no-limit-nodes/pumpfun-historical-data): Pump.fun historical data sample with DuckDB backtesting recipes
+- [pumpfun-sniper-bot](https://github.com/no-limit-nodes/pumpfun-sniper-bot): Open-source pump.fun sniper bot with paper trading by default
+- [pumpfun-telegram-alert-bot](https://github.com/no-limit-nodes/pumpfun-telegram-alert-bot): Pump.fun launch, graduation and whale alerts to Telegram or Discord
+- [solana-token-risk-scanner](https://github.com/no-limit-nodes/solana-token-risk-scanner): Check mint authority, freeze authority and risky Token-2022 extensions
+
+See [all NoLimitNodes repositories](https://github.com/no-limit-nodes).
+
 ---
 
 <p align="center">
